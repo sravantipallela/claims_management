@@ -1,0 +1,18 @@
+# Secrets
+.env
+.env.*
+
+# Maven / Java
+target/
+*.class
+*.log
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+
+# OS / Claude
+.DS_Store
+.claude/settings.local.json
