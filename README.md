@@ -30,10 +30,12 @@ FNOL ──► INVESTIGATION ──► APPROVED ──► SETTLED
 
 | Area | Technology |
 |---|---|
-| Language / framework | Java, Spring Boot |
-| Persistence | Spring Data JPA, PostgreSQL |
-| Build | Maven |
-| Containers | Docker (multi-stage build), Docker Compose for local dev |
+| Language / framework | Java 25 (LTS), Spring Boot 4 |
+| Persistence | Spring Data JPA (Hibernate 7), PostgreSQL 17 |
+| Database migrations | Flyway |
+| Testing | JUnit 6, Mockito |
+| Build | Maven 3.9 (wrapper) |
+| Containers | Docker (multi-stage build, Eclipse Temurin 25), Docker Compose for local dev |
 | Hosting | Render (API), Neon (managed PostgreSQL) |
 | Process | AI-driven SDLC with Claude Code (see [AGENTS.md](AGENTS.md)) |
 
@@ -100,6 +102,7 @@ FNOL ──► INVESTIGATION ──► APPROVED ──► SETTLED
 - **Architecture:** layered Controller → Service → Repository; DTOs at the API boundary; business rules in the service layer.
 - **Errors:** consistent JSON error responses with correct HTTP status codes (`400` validation, `404` not found, `409` invalid transition).
 - **Data consistency:** status changes and their history records are saved in one transaction.
+- **Schema management:** the database schema is created and changed only through versioned Flyway migrations, so local and Neon databases always match.
 - **Configuration:** all environment-specific settings (database URL, credentials, port) come from environment variables; `local` and `prod` Spring profiles.
 - **Observability:** health endpoint at `/actuator/health` used by Render health checks.
 - **Containerization:** multi-stage Docker build; JVM tuned for low memory to fit Render's free tier.

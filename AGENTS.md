@@ -8,9 +8,12 @@ Standalone insurance claims management REST API: claim registration, retrieval, 
 adjuster assignment, and claim status management across the claim lifecycle.
 
 ## Stack
-- Java 21, Spring Boot 3, Spring Data JPA, Maven (use the wrapper `./mvnw`)
-- PostgreSQL: local via Docker Compose, production on Neon
-- Docker (multi-stage build), deployed on Render
+- Java 25 (LTS), Spring Boot 4.x, Spring Data JPA (Hibernate 7), Maven 3.9 (use the wrapper `./mvnw`)
+- PostgreSQL 17: local via Docker Compose, production on Neon. Keep both on the same major version.
+- Flyway for database migrations
+- JUnit 6 + Mockito for tests
+- Docker (multi-stage build, `eclipse-temurin:25` images), deployed on Render
+- Let the Spring Boot BOM manage library versions; don't pin versions it already manages.
 
 ## Commands
 - Start local DB: `docker compose up -d db`
@@ -27,6 +30,7 @@ adjuster assignment, and claim status management across the claim lifecycle.
 - Business rules and validation live in the service layer; use Bean Validation (`@Valid`) on request DTOs.
 - Errors go through one `@RestControllerAdvice` that returns consistent JSON error bodies with correct HTTP status codes.
 - Core entities: `Claim`, `Payment`, `ClaimHistory`. Every status change writes a `ClaimHistory` row.
+- Schema is owned by Flyway migrations in `src/main/resources/db/migration` (`V1__init.sql`, `V2__…`). Set `spring.jpa.hibernate.ddl-auto=validate`; Hibernate never creates or alters tables.
 
 ## Claim lifecycle
 `FNOL → INVESTIGATION → APPROVED | REJECTED`, then `APPROVED → SETTLED`.
@@ -57,5 +61,6 @@ adjuster assignment, and claim status management across the claim lifecycle.
 - Never add AI co-author or "Generated with" attribution lines to commits or PRs.
 - Use fake/sample data only. Claims data may contain personal and health information.
 - Ask before adding a Maven dependency, deleting files, or changing entities/database schema.
+- Schema changes go in a new Flyway migration file. Never edit a migration that has already been committed.
 - Never run destructive commands against the Neon (production) database.
 - If requirements are unclear, ask instead of guessing.
