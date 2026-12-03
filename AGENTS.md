@@ -8,7 +8,7 @@ Standalone insurance claims management REST API: claim registration, retrieval, 
 adjuster assignment, and claim status management across the claim lifecycle.
 
 ## Stack
-- Java 25 (LTS), Spring Boot 4.x, Spring Data JPA (Hibernate 7), Maven 3.9 (use the wrapper `./mvnw`)
+- Java 25 (LTS), Spring Boot 4.x, Spring Data JPA (Hibernate 7), Maven 3.9 (run in Docker, see Commands)
 - PostgreSQL 17: local via Docker Compose, production on Neon. Keep both on the same major version.
 - Flyway for database migrations
 - JUnit 6 + Mockito for tests
@@ -16,16 +16,16 @@ adjuster assignment, and claim status management across the claim lifecycle.
 - Let the Spring Boot BOM manage library versions; don't pin versions it already manages.
 
 ## Commands
+Java and Maven run inside Docker (`dev` service in `docker-compose.yml`); nothing else needs installing.
 - Start local DB: `docker compose up -d db`
-- Run app:        `./mvnw spring-boot:run`
-- Test:           `./mvnw test`
-- Full check:     `./mvnw clean verify`  (run before saying a task is done)
-- Run in Docker:  `docker compose up --build`
+- Run app:        `docker compose --profile dev up dev`  (http://localhost:8080)
+- Test:           `docker compose run --rm dev mvn test`
+- Full check:     `docker compose run --rm dev mvn clean verify`  (run before saying a task is done; needs the DB running)
 - Health check:   `curl localhost:8080/actuator/health`
 
 ## Architecture
 - Layered: `controller` → `service` → `repository`. Controllers never call repositories directly.
-- Package by layer under `com.<org>.claims`: `controller`, `service`, `repository`, `entity`, `dto`, `exception`, `config`.
+- Package by layer under `com.sravantipallela.claims`: `controller`, `service`, `repository`, `entity`, `dto`, `exception`, `config`.
 - Controllers accept and return DTOs, never JPA entities.
 - Business rules and validation live in the service layer; use Bean Validation (`@Valid`) on request DTOs.
 - Errors go through one `@RestControllerAdvice` that returns consistent JSON error bodies with correct HTTP status codes.
@@ -52,7 +52,7 @@ adjuster assignment, and claim status management across the claim lifecycle.
 5. **Review, then PR.** Self-review the diff, then open a pull request. A human merges it.
 
 ## Definition of done
-- `./mvnw clean verify` passes.
+- `docker compose run --rm dev mvn clean verify` passes.
 - New endpoints are covered by tests and listed in the README with an example request.
 - No secrets, credentials, or real customer data in code, tests, or commits.
 

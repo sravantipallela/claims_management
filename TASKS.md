@@ -4,7 +4,7 @@ The build plan for the Claims Management API, in order.
 Each phase is one branch and one pull request. Tick a box (`[x]`) when the task is done and merged.
 Requirement IDs (FR-1 … FR-7) refer to [README.md](README.md#project-requirements).
 
-**Workflow for every phase:** plan → branch → build with tests → `./mvnw clean verify` → PR → human merge.
+**Workflow for every phase:** plan → branch → build with tests → `mvn clean verify` (in Docker) → PR → human merge.
 
 **Order:** a thin first version (register and retrieve claims) is containerized and deployed early (Phases 4–5), so every later feature ships to the live API as soon as it is merged.
 
@@ -14,16 +14,16 @@ Requirement IDs (FR-1 … FR-7) refer to [README.md](README.md#project-requireme
 Branch: `chore/ai-sdlc-setup`
 - [x] AGENTS.md, CLAUDE.md, `.claude/settings.json` guardrails
 - [x] README with project goals and requirements
-- [ ] Open and merge the setup PR into `main`
+- [x] Open and merge the setup PR into `main`
 
 ## Phase 1 — Project skeleton
 Branch: `feat/project-skeleton`
-- [ ] Generate project at start.spring.io: Java 25, Spring Boot 4, Maven. Dependencies: Web, Data JPA, Validation, PostgreSQL Driver, Flyway, Actuator
-- [ ] Create package layout: `controller`, `service`, `repository`, `entity`, `dto`, `exception`, `config`
-- [ ] `docker-compose.yml` with a PostgreSQL 17 `db` service
-- [ ] `application.yml` with `local` and `prod` profiles; all DB settings from environment variables; `ddl-auto=validate`
-- [ ] `.env.example` listing required variables (no real values)
-- [ ] Confirm app starts and `/actuator/health` returns `UP`
+- [x] Create Spring Boot project: Java 25, Spring Boot 4.2, Maven. Dependencies: Web, Data JPA, Validation, PostgreSQL Driver, Flyway, Actuator
+- [x] Create package layout: `controller`, `service`, `repository`, `entity`, `dto`, `exception`, `config`
+- [x] `docker-compose.yml` with a PostgreSQL 17 `db` service and a `dev` service (Java 25 + Maven) so nothing needs installing
+- [x] `application.yml` with `local` and `prod` profiles; all DB settings from environment variables; `ddl-auto=validate`
+- [x] `.env.example` listing required variables (no real values)
+- [x] Confirm app starts and `/actuator/health` returns `UP`
 
 ## Phase 2 — Data model
 Branch: `feat/data-model`
@@ -87,4 +87,4 @@ Branch: `docs/usage`
 - [ ] README "Getting started": prerequisites, run locally, run tests
 - [ ] Example `curl` requests for each endpoint
 - [ ] Live API URL in README
-- [ ] Optional: OpenAPI/Swagger UI (springdoc), Testcontainers integration tests, GitHub Actions CI running `./mvnw clean verify`
+- [ ] Optional: OpenAPI/Swagger UI (springdoc), Testcontainers integration tests, GitHub Actions CI running `mvn clean verify` (in Docker)
