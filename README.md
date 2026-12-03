@@ -2,7 +2,7 @@
 
 A standalone REST API that models how an insurance claim moves from first report to final settlement.
 
-> **Status:** in development. Requirements below describe the target scope.
+> **Status:** in development. Requirements below describe the target scope; progress is tracked in [TASKS.md](TASKS.md).
 
 ## What is this?
 
