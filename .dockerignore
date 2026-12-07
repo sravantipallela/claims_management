@@ -1,0 +1,19 @@
+# Only pom.xml and src/ are needed to build the image.
+target/
+.git/
+.github/
+.claude/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Never send secrets into the build context.
+.env
+.env.*
+
+# Docs and local tooling
+*.md
+docker-compose.yml
+Dockerfile
+.dockerignore

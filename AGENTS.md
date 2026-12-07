@@ -12,13 +12,14 @@ adjuster assignment, and claim status management across the claim lifecycle.
 - PostgreSQL 17: local via Docker Compose, production on Neon. Keep both on the same major version.
 - Flyway for database migrations
 - JUnit 6 + Mockito for tests
-- Docker (multi-stage build, `eclipse-temurin:25` images), deployed on Render
+- Docker multi-stage build (Maven + Temurin 25 JDK → Temurin 25 JRE Alpine, non-root user), deployed on Render
 - Let the Spring Boot BOM manage library versions; don't pin versions it already manages.
 
 ## Commands
 Java and Maven run inside Docker (`dev` service in `docker-compose.yml`); nothing else needs installing.
 - Start local DB: `docker compose up -d db`
-- Run app:        `docker compose --profile dev up dev`  (http://localhost:8080)
+- Run app:        `docker compose --profile dev up dev`  (from source, http://localhost:8080)
+- Run image:      `docker compose up --build`  (production image + DB, 512 MB limit like Render)
 - Test:           `docker compose run --rm dev mvn test`
 - Full check:     `docker compose run --rm dev mvn clean verify`  (run before saying a task is done; needs the DB running)
 - Health check:   `curl localhost:8080/actuator/health`

@@ -35,7 +35,7 @@ FNOL ──► INVESTIGATION ──► APPROVED ──► SETTLED
 | Database migrations | Flyway |
 | Testing | JUnit 6, Mockito |
 | Build | Maven 3.9 (runs in Docker; no local Java needed) |
-| Containers | Docker (multi-stage build, Eclipse Temurin 25), Docker Compose for local dev |
+| Containers | Docker multi-stage build (Temurin 25 JRE Alpine runtime, non-root, low-memory JVM), Docker Compose for local dev |
 | Hosting | Render (API), Neon (managed PostgreSQL) |
 | Process | AI-driven SDLC with Claude Code (see [AGENTS.md](AGENTS.md)) |
 
