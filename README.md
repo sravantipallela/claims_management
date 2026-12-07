@@ -120,4 +120,135 @@ FNOL ──► INVESTIGATION ──► APPROVED ──► SETTLED
 
 ## Getting started
 
-Setup and run instructions will be added once the first version of the API is in place.
+### Prerequisites
+
+Only [Docker](https://www.docker.com/products/docker-desktop/). Java 25, Maven and PostgreSQL all run in containers.
+
+### Run the API
+
+```bash
+docker compose up --build -d
+```
+
+This builds the production image and starts it with a PostgreSQL 17 database. The API is at **http://localhost:8080**. The database is on port **5433** on your machine; change it with `DB_PORT` in a `.env` file (see [.env.example](.env.example)).
+
+Check it's up:
+
+```bash
+curl localhost:8080/actuator/health
+```
+
+```json
+{"groups":["liveness","readiness"],"status":"UP"}
+```
+
+Stop it:
+
+```bash
+docker compose stop
+```
+
+### Run the tests
+
+```bash
+docker compose up -d db
+docker compose run --rm dev mvn clean verify
+```
+
+### Run from source (for development)
+
+```bash
+docker compose up -d db
+docker compose --profile dev up dev
+```
+
+`app` and `dev` both use port 8080, so run one at a time (`docker compose stop app` first).
+
+### Try it with curl
+
+Tip: add `-s ... | python3 -m json.tool` to any command to pretty-print the JSON.
+
+**Register a claim (FNOL)**: returns `201 Created` with a `Location` header and the new claim in `FNOL` status.
+
+```bash
+curl -i -X POST localhost:8080/api/claims \
+  -H 'Content-Type: application/json' \
+  -d '{
+        "policyNumber": "POL-1001",
+        "claimantName": "Test User",
+        "claimantEmail": "test.user@example.com",
+        "incidentDate": "2026-12-01",
+        "incidentDescription": "Cracked windshield.",
+        "claimedAmount": 500.00
+      }'
+```
+
+**List claims**: newest first, 20 per page by default.
+
+```bash
+curl localhost:8080/api/claims
+```
+
+**Filter and page**: by `status`, `adjuster` and/or `policyNumber`; `page` starts at 0, `size` is at most 100.
+
+```bash
+curl "localhost:8080/api/claims?status=FNOL&policyNumber=POL-1001&page=0&size=10"
+```
+
+**Get one claim**: includes payments, total paid and history. Use an `id` from the list.
+
+```bash
+curl localhost:8080/api/claims/1
+```
+
+```json
+{
+  "claim": { "id": 1, "claimNumber": "CLM-000001", "status": "FNOL", "...": "..." },
+  "totalPaid": 0,
+  "payments": [],
+  "history": [
+    { "eventType": "CLAIM_CREATED", "oldValue": null, "newValue": "FNOL", "...": "..." }
+  ]
+}
+```
+
+### Errors
+
+Errors use the [RFC 9457 Problem Details](https://www.rfc-editor.org/rfc/rfc9457) format.
+
+**Validation error (`400`)**: every invalid field is listed.
+
+```bash
+curl -X POST localhost:8080/api/claims \
+  -H 'Content-Type: application/json' \
+  -d '{"policyNumber": "POL-1001", "incidentDate": "2026-12-01", "incidentDescription": "Test", "claimedAmount": 0}'
+```
+
+```json
+{
+  "title": "Validation failed",
+  "status": 400,
+  "detail": "One or more fields are invalid.",
+  "errors": {
+    "claimantName": "must not be blank",
+    "claimedAmount": "must be greater than 0"
+  }
+}
+```
+
+**Claim not found (`404`)**
+
+```bash
+curl localhost:8080/api/claims/999999
+```
+
+```json
+{"title": "Claim not found", "status": 404, "detail": "Claim 999999 not found"}
+```
+
+| Status | When |
+|---|---|
+| `400` | Invalid fields, malformed JSON, unknown `status` value or sort field |
+| `404` | Claim id doesn't exist |
+| `405` | HTTP method not supported on that URL |
+| `409` | Request conflicts with the claim's state, or another request changed the claim at the same time |
