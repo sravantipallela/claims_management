@@ -35,12 +35,12 @@ Branch: `feat/data-model-phase-2`
 
 ## Phase 3 — Register and retrieve claims (FR-1, FR-2)
 Branch: `feat/claim-register-retrieve-phase-3`
-- [ ] Request/response DTOs with Bean Validation
-- [ ] Claim number generation
-- [ ] `ClaimService`: register (starts in `FNOL`), get by ID, list with filters + pagination
-- [ ] `POST /api/claims`, `GET /api/claims/{id}`, `GET /api/claims`
-- [ ] Global `@RestControllerAdvice`: consistent JSON errors for `400`, `404`, `409`
-- [ ] Service unit tests + `@WebMvcTest` controller tests
+- [x] Request/response DTOs with Bean Validation
+- [x] Claim number generation
+- [x] `ClaimService`: register (starts in `FNOL`), get by ID, list with filters + pagination
+- [x] `POST /api/claims`, `GET /api/claims/{id}`, `GET /api/claims`
+- [x] Global `@RestControllerAdvice`: consistent JSON errors for `400`, `404`, `409`
+- [x] Service unit tests + `@WebMvcTest` controller tests
 
 ## Phase 4 — Docker
 Branch: `feat/docker-phase-4`
