@@ -100,7 +100,7 @@ FNOL ──► INVESTIGATION ──► APPROVED ──► SETTLED
 ### Non-functional requirements
 
 - **Architecture:** layered Controller → Service → Repository; DTOs at the API boundary; business rules in the service layer.
-- **Errors:** consistent JSON error responses with correct HTTP status codes (`400` validation, `404` not found, `409` invalid transition).
+- **Errors:** consistent JSON error responses in RFC 9457 Problem Details format (`title`, `status`, `detail`, plus `errors` per field for validation) with correct HTTP status codes (`400` validation, `404` not found, `409` invalid transition).
 - **Data consistency:** status changes and their history records are saved in one transaction.
 - **Schema management:** the database schema is created and changed only through versioned Flyway migrations, so local and Neon databases always match.
 - **Configuration:** all environment-specific settings (database URL, credentials, port) come from environment variables; `local` and `prod` Spring profiles.
