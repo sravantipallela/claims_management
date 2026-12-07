@@ -27,11 +27,11 @@ Branch: `feat/project-skeleton-phase-1`
 
 ## Phase 2 — Data model
 Branch: `feat/data-model-phase-2`
-- [ ] `V1__init.sql`: `claims`, `payments`, `claim_history` tables with keys, constraints, indexes
-- [ ] Enums: `ClaimStatus`, `HistoryEventType`, `PaymentMethod`
-- [ ] JPA entities: `Claim`, `Payment`, `ClaimHistory`
-- [ ] Repositories with the queries needed for filtering (status, adjuster, policy number)
-- [ ] `@DataJpaTest` repository tests
+- [x] `V1__init.sql`: `claims`, `payments`, `claim_history` tables with keys, constraints, indexes
+- [x] Enums: `ClaimStatus`, `HistoryEventType`, `PaymentMethod`
+- [x] JPA entities: `Claim`, `Payment`, `ClaimHistory`
+- [x] Repositories with the queries needed for filtering (status, adjuster, policy number)
+- [x] `@DataJpaTest` repository tests
 
 ## Phase 3 — Register and retrieve claims (FR-1, FR-2)
 Branch: `feat/claim-register-retrieve-phase-3`
