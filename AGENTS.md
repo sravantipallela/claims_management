@@ -46,7 +46,7 @@ Java and Maven run inside Docker (`dev` service in `docker-compose.yml`); nothin
 ## Workflow
 0. **Follow [TASKS.md](TASKS.md).** Work on the next unchecked phase only, and tick its boxes in the same PR that completes them.
 1. **Plan first.** For anything beyond a one-line fix, propose a short plan and wait for approval before writing code.
-2. **Branch.** Never commit to `main`. Use `feat/…`, `fix/…`, or `chore/…` branches.
+2. **Branch.** Never commit to `main`. Use `feat/…`, `fix/…`, or `chore/…` branches. Branches for a TASKS.md phase end in `-phase-N`, e.g. `feat/data-model-phase-2`.
 3. **Build with tests.** Unit tests for services (JUnit 5 + Mockito); `@WebMvcTest` for controllers; `@DataJpaTest` for repositories. Every new status rule gets a test for both the allowed and the rejected transition.
 4. **Small commits.** One logical change per commit, with a clear imperative message ("Add adjuster assignment endpoint").
 5. **Review, then PR.** Self-review the diff, then open a pull request. A human merges it.
