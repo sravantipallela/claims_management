@@ -44,10 +44,10 @@ Branch: `feat/claim-register-retrieve-phase-3`
 
 ## Phase 4 — Docker
 Branch: `feat/docker-phase-4`
-- [ ] Multi-stage `Dockerfile` (`eclipse-temurin:25-jdk` build → `eclipse-temurin:25-jre` run)
-- [ ] Low-memory JVM flags (e.g. `-XX:MaxRAMPercentage=75`), non-root user
-- [ ] `docker compose up --build` runs app + database together
-- [ ] `.dockerignore`
+- [x] Multi-stage `Dockerfile` (`maven:3.9-eclipse-temurin-25` build → `eclipse-temurin:25-jre-alpine` run, layered jar)
+- [x] Low-memory JVM flags (e.g. `-XX:MaxRAMPercentage=75`), non-root user
+- [x] `docker compose up --build` runs app + database together
+- [x] `.dockerignore`
 
 ## Phase 5 — Cloud deployment
 Branch: `feat/deploy-phase-5`
