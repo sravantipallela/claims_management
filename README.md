@@ -34,7 +34,7 @@ FNOL ──► INVESTIGATION ──► APPROVED ──► SETTLED
 | Persistence | Spring Data JPA (Hibernate 7), PostgreSQL 17 |
 | Database migrations | Flyway |
 | Testing | JUnit 6, Mockito |
-| Build | Maven 3.9 (wrapper) |
+| Build | Maven 3.9 (runs in Docker; no local Java needed) |
 | Containers | Docker (multi-stage build, Eclipse Temurin 25), Docker Compose for local dev |
 | Hosting | Render (API), Neon (managed PostgreSQL) |
 | Process | AI-driven SDLC with Claude Code (see [AGENTS.md](AGENTS.md)) |

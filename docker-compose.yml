@@ -1,0 +1,49 @@
+# Local development. Nothing to install except Docker.
+#
+#   docker compose up -d db                     # start PostgreSQL only
+#   docker compose --profile dev up dev         # run the app (http://localhost:8080)
+#   docker compose run --rm dev mvn clean verify  # build + run tests
+#
+# Values below are local-only defaults; override them in a .env file (see .env.example).
+
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-claims}
+      POSTGRES_USER: ${POSTGRES_USER:-claims}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-claims}
+    ports:
+      # 5433 on your Mac to avoid clashing with other local PostgreSQL; 5432 inside Docker
+      - "${DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Java 25 + Maven in a container, running the source code from this folder.
+  dev:
+    profiles: ["dev"]
+    image: maven:3.9-eclipse-temurin-25
+    working_dir: /app
+    command: mvn spring-boot:run
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-claims}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-claims}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-claims}
+    ports:
+      - "8080:8080"
+    volumes:
+      - .:/app
+      - m2:/root/.m2
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  m2:

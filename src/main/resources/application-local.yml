@@ -1,0 +1,12 @@
+# Local development against the Docker Compose database.
+# Values here are local-only defaults; environment variables override them.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5433/claims
+    username: claims
+    password: claims
+
+management:
+  endpoint:
+    health:
+      show-details: always

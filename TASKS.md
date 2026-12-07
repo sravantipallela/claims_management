@@ -1,10 +1,10 @@
 # Task List
 
 The build plan for the Claims Management API, in order.
-Each phase is one branch and one pull request. Tick a box (`[x]`) when the task is done and merged.
+Each phase is one branch and one pull request; branch names end in `-phase-N` (e.g. `feat/data-model-phase-2`). Tick a box (`[x]`) when the task is done and merged.
 Requirement IDs (FR-1 … FR-7) refer to [README.md](README.md#project-requirements).
 
-**Workflow for every phase:** plan → branch → build with tests → `./mvnw clean verify` → PR → human merge.
+**Workflow for every phase:** plan → branch → build with tests → `mvn clean verify` (in Docker) → PR → human merge.
 
 **Order:** a thin first version (register and retrieve claims) is containerized and deployed early (Phases 4–5), so every later feature ships to the live API as soon as it is merged.
 
@@ -14,19 +14,19 @@ Requirement IDs (FR-1 … FR-7) refer to [README.md](README.md#project-requireme
 Branch: `chore/ai-sdlc-setup`
 - [x] AGENTS.md, CLAUDE.md, `.claude/settings.json` guardrails
 - [x] README with project goals and requirements
-- [ ] Open and merge the setup PR into `main`
+- [x] Open and merge the setup PR into `main`
 
 ## Phase 1 — Project skeleton
-Branch: `feat/project-skeleton`
-- [ ] Generate project at start.spring.io: Java 25, Spring Boot 4, Maven. Dependencies: Web, Data JPA, Validation, PostgreSQL Driver, Flyway, Actuator
-- [ ] Create package layout: `controller`, `service`, `repository`, `entity`, `dto`, `exception`, `config`
-- [ ] `docker-compose.yml` with a PostgreSQL 17 `db` service
-- [ ] `application.yml` with `local` and `prod` profiles; all DB settings from environment variables; `ddl-auto=validate`
-- [ ] `.env.example` listing required variables (no real values)
-- [ ] Confirm app starts and `/actuator/health` returns `UP`
+Branch: `feat/project-skeleton-phase-1`
+- [x] Create Spring Boot project: Java 25, Spring Boot 4.2, Maven. Dependencies: Web, Data JPA, Validation, PostgreSQL Driver, Flyway, Actuator
+- [x] Create package layout: `controller`, `service`, `repository`, `entity`, `dto`, `exception`, `config`
+- [x] `docker-compose.yml` with a PostgreSQL 17 `db` service and a `dev` service (Java 25 + Maven) so nothing needs installing
+- [x] `application.yml` with `local` and `prod` profiles; all DB settings from environment variables; `ddl-auto=validate`
+- [x] `.env.example` listing required variables (no real values)
+- [x] Confirm app starts and `/actuator/health` returns `UP`
 
 ## Phase 2 — Data model
-Branch: `feat/data-model`
+Branch: `feat/data-model-phase-2`
 - [ ] `V1__init.sql`: `claims`, `payments`, `claim_history` tables with keys, constraints, indexes
 - [ ] Enums: `ClaimStatus`, `HistoryEventType`, `PaymentMethod`
 - [ ] JPA entities: `Claim`, `Payment`, `ClaimHistory`
@@ -34,7 +34,7 @@ Branch: `feat/data-model`
 - [ ] `@DataJpaTest` repository tests
 
 ## Phase 3 — Register and retrieve claims (FR-1, FR-2)
-Branch: `feat/claim-register-retrieve`
+Branch: `feat/claim-register-retrieve-phase-3`
 - [ ] Request/response DTOs with Bean Validation
 - [ ] Claim number generation
 - [ ] `ClaimService`: register (starts in `FNOL`), get by ID, list with filters + pagination
@@ -43,14 +43,14 @@ Branch: `feat/claim-register-retrieve`
 - [ ] Service unit tests + `@WebMvcTest` controller tests
 
 ## Phase 4 — Docker
-Branch: `feat/docker`
+Branch: `feat/docker-phase-4`
 - [ ] Multi-stage `Dockerfile` (`eclipse-temurin:25-jdk` build → `eclipse-temurin:25-jre` run)
 - [ ] Low-memory JVM flags (e.g. `-XX:MaxRAMPercentage=75`), non-root user
 - [ ] `docker compose up --build` runs app + database together
 - [ ] `.dockerignore`
 
 ## Phase 5 — Cloud deployment
-Branch: `feat/deploy`
+Branch: `feat/deploy-phase-5`
 - [ ] Create Neon project (PostgreSQL 17) and database
 - [ ] Create Render web service from the Dockerfile, auto-deploying from `main`
 - [ ] Set environment variables in Render (never in the repo); `SPRING_PROFILES_ACTIVE=prod`
@@ -58,7 +58,7 @@ Branch: `feat/deploy`
 - [ ] Smoke-test the Phase 3 endpoints against the live URL
 
 ## Phase 6 — Update claims and assign adjusters (FR-3, FR-4)
-Branch: `feat/claim-update-adjuster`
+Branch: `feat/claim-update-adjuster-phase-6`
 - [ ] `PUT /api/claims/{id}`: edit only in `FNOL` / `INVESTIGATION`; refuse final statuses
 - [ ] `PATCH /api/claims/{id}/adjuster`: assign/reassign; `FNOL` → `INVESTIGATION` on first assignment
 - [ ] Record adjuster assignment in claim history
@@ -66,7 +66,7 @@ Branch: `feat/claim-update-adjuster`
 - [ ] Smoke-test on the live API after merge
 
 ## Phase 7 — Status transitions and history (FR-5, FR-7)
-Branch: `feat/claim-status-history`
+Branch: `feat/claim-status-history-phase-7`
 - [ ] Single transition rule set in the service layer (allowed: `FNOL→INVESTIGATION`, `INVESTIGATION→APPROVED|REJECTED`, `APPROVED→SETTLED`)
 - [ ] `PATCH /api/claims/{id}/status` with approved amount / rejection reason rules
 - [ ] Every change writes `ClaimHistory` in the same transaction
@@ -75,7 +75,7 @@ Branch: `feat/claim-status-history`
 - [ ] Smoke-test on the live API after merge
 
 ## Phase 8 — Payments (FR-6)
-Branch: `feat/payments`
+Branch: `feat/payments-phase-8`
 - [ ] `POST /api/claims/{id}/payments`: only for `APPROVED` claims
 - [ ] Total payments cannot exceed the approved amount
 - [ ] Settlement requires at least one payment
@@ -83,8 +83,8 @@ Branch: `feat/payments`
 - [ ] Smoke-test on the live API after merge
 
 ## Phase 9 — Documentation and polish
-Branch: `docs/usage`
+Branch: `docs/usage-phase-9`
 - [ ] README "Getting started": prerequisites, run locally, run tests
 - [ ] Example `curl` requests for each endpoint
 - [ ] Live API URL in README
-- [ ] Optional: OpenAPI/Swagger UI (springdoc), Testcontainers integration tests, GitHub Actions CI running `./mvnw clean verify`
+- [ ] Optional: OpenAPI/Swagger UI (springdoc), Testcontainers integration tests, GitHub Actions CI running `mvn clean verify` (in Docker)
